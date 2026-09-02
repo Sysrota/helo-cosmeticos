@@ -24,6 +24,7 @@ import { aiRoutes } from "./modules/ai/ai.routes.js";
 import { checkoutRoutes } from "./modules/checkout/checkout.routes.js";
 import { couponRoutes } from "./modules/coupons/coupons.routes.js";
 import { reviewRoutes } from "./modules/reviews/reviews.routes.js";
+import { telegramRoutes } from "./modules/telegram/telegram.routes.js";
 
 
 // Sempre backend/uploads/, independente do CWD do processo
@@ -87,6 +88,8 @@ app.use("/checkout",checkoutRoutes);
 app.use("/coupons",couponRoutes);
 
 app.use("/reviews",reviewRoutes);
+
+app.use("/telegram",telegramRoutes);
 
 
 
