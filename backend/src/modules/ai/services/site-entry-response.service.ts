@@ -34,6 +34,102 @@ function productDisplayName(
     .replace(/\s*-\s*Helô Cosméticos.*$/i, "");
 }
 
+function shortText(
+  value?: string,
+  maxLength = 180
+) {
+  const cleaned =
+    cleanField(value);
+
+  if (
+    !cleaned ||
+    cleaned.length <= maxLength
+  ) {
+    return cleaned;
+  }
+
+  return `${cleaned.slice(0, maxLength).trim()}...`;
+}
+
+function formatPrice(
+  value?: number
+) {
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value)
+  ) {
+    return "";
+  }
+
+  return value.toLocaleString("pt-BR", {
+    style:
+      "currency",
+    currency:
+      "BRL",
+  });
+}
+
+function productField(
+  product: unknown,
+  fields: string[]
+) {
+  if (
+    !product ||
+    typeof product !== "object"
+  ) {
+    return "";
+  }
+
+  const record =
+    product as Record<string, unknown>;
+
+  for (const field of fields) {
+    const value =
+      record[field];
+
+    if (
+      typeof value === "string" &&
+      cleanField(value)
+    ) {
+      return value;
+    }
+  }
+
+  return "";
+}
+
+function splitHighlights(
+  value: string
+) {
+  return cleanField(value)
+    .split(
+      /\s+(?=[^\s]+\s)/g
+    )
+    .map(cleanField)
+    .filter(Boolean)
+    .reduce<string[]>(
+      (items, part) => {
+        const last =
+          items[items.length - 1];
+
+        if (
+          !last ||
+          /[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u.test(part)
+        ) {
+          items.push(part);
+          return items;
+        }
+
+        items[items.length - 1] =
+          `${last} ${part}`;
+
+        return items;
+      },
+      []
+    )
+    .slice(0, 6);
+}
+
 function fieldValue(
   message: string,
   field: string
@@ -319,19 +415,64 @@ export async function buildSiteEntryResponse({
           ? productDisplayName(product.title)
           : productDisplayName(productName)
       ) || "produto";
+    const productSummary =
+      product
+        ? shortText(
+            productField(
+              product,
+              [
+                "sales_title",
+                "subtitle",
+                "description",
+                "expected_experience",
+                "o_que_vai_sentir",
+                "meta_description",
+              ]
+            )
+          )
+        : "";
+    const productHighlights =
+      product
+        ? splitHighlights(
+            productField(product, [
+              "highlights",
+              "destaques",
+            ])
+          )
+        : [];
+    const productPrice =
+      product
+        ? formatPrice(
+            product.price
+          )
+        : "";
 
     return [
       `${greeting(customerFirstName)} Vi que você estava olhando o ${displayName}.`,
+      productSummary,
+      productHighlights.length
+        ? [
+            "Ele tem como destaque:",
+            ...productHighlights.map(
+              (highlight) =>
+                `• ${highlight}`
+            ),
+          ].join("\n")
+        : "",
+      productPrice
+        ? `Hoje ele está por ${productPrice}.`
+        : "",
       cartItems
         ? "Também vi que você já tem item no carrinho."
         : "",
-      "Posso tirar qualquer dúvida ou ajudar você a finalizar sua compra.",
+      "Posso te explicar como usar, tirar dúvidas ou ajudar a finalizar sua compra.",
     ].filter(Boolean)
       .join("\n");
   }
 
   if (
     origin === "categoria" ||
+    origin === "produtos" ||
     category
   ) {
     return categoryResponse(
