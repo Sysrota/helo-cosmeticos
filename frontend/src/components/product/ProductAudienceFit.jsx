@@ -1,7 +1,7 @@
 import { motion as Motion } from "framer-motion";
 import { Check } from "lucide-react";
 
-import defaultAudienceImage from "../../assets/imagem-mulher-pele-limpa.png";
+import defaultAudienceImage from "../../assets/imagem-mulher-pele-limpa.jpg";
 
 const API_URL = import.meta.env.VITE_API_URL || "/api";
 

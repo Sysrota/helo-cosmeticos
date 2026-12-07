@@ -65,7 +65,7 @@ export function CartProvider({
         const current = new Map(data.items.map((product) => [Number(product.id), product]));
         setCart((items) => items.filter((item) => current.has(Number(item.product_id ?? item.id))).map((item) => {
           const product = current.get(Number(item.product_id ?? item.id));
-          return { ...item, price: Number(product.price), title: product.title, subtitle: product.subtitle || '', free_shipping: product.free_shipping, category: product.category };
+          return { ...item, image: product.image_url ? `${import.meta.env.VITE_API_URL || '/api'}${product.image_url}` : item.image, price: Number(product.price), title: product.title, subtitle: product.subtitle || '', free_shipping: product.free_shipping, category: product.category };
         }));
       }).catch(() => {});
     refresh();
