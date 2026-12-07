@@ -13,6 +13,8 @@ import {
   trackMetaEvent,
 } from "../services/metaPixel";
 
+import { SHIPPING_QUOTE_STORAGE_KEY, SHIPPING_QUOTE_MAX_AGE } from "../utils/shippingQuote";
+
 const CartContext =
   createContext();
 
@@ -30,6 +32,19 @@ export function CartProvider({
   // =====================
   // STATE
   // =====================
+
+  const [shippingQuote, setShippingQuote] = useState(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SHIPPING_QUOTE_STORAGE_KEY) || 'null');
+      return saved && Date.now() - Number(saved.createdAt) >= 0 && Date.now() - Number(saved.createdAt) < SHIPPING_QUOTE_MAX_AGE ? saved : null;
+    } catch { return null; }
+  });
+  useEffect(() => {
+    try {
+      if (shippingQuote) sessionStorage.setItem(SHIPPING_QUOTE_STORAGE_KEY, JSON.stringify(shippingQuote));
+      else sessionStorage.removeItem(SHIPPING_QUOTE_STORAGE_KEY);
+    } catch { /* The estimate remains available for this navigation when storage is unavailable. */ }
+  }, [shippingQuote]);
 
   const [cart, setCart] =
     useState(() => {
@@ -367,6 +382,8 @@ export function CartProvider({
       value={{
 
         cart,
+        shippingQuote,
+        setShippingQuote,
 
         setCart,
 

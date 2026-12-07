@@ -135,6 +135,8 @@ export default function Hero({ featuredProduct }) {
               <div className="home-featured-image">
                 <img
                   src={featuredImage}
+                  fetchPriority="high"
+                  decoding="async"
                   alt={featuredProduct?.title || "Helô Cosméticos"}
                   className={`h-full w-full transition duration-300 group-hover:scale-[1.02] ${
                     featuredProduct

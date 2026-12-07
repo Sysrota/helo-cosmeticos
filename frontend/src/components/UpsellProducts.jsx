@@ -1,4 +1,4 @@
-import { productFamily } from "../utils/productOffer";
+import { selectRelatedProducts } from "../utils/productOffer";
 import {
   Check,
   Plus,
@@ -44,6 +44,7 @@ export default function UpsellProducts({
     "Inclua mais um cuidado no seu pedido e aproveite as mesmas condições de entrega e pagamento.",
   excludedIds = [],
   family,
+  relatedIds = [],
   onAdd,
   title =
     "Complete seu ritual",
@@ -72,6 +73,8 @@ export default function UpsellProducts({
       [excludedIds]
     );
 
+  const relatedKey = relatedIds.map(Number).sort((a, b) => a - b).join(",");
+
   useEffect(() => {
     let active =
       true;
@@ -98,16 +101,7 @@ export default function UpsellProducts({
 
         if (active) {
           setProducts(
-            (data.items || [])
-              .filter(
-                (product) =>
-                  (!family || productFamily(product) === family) && !excluded.has(
-                    Number(
-                      product.id
-                    )
-                  )
-              )
-              .slice(0, 3)
+            selectRelatedProducts(data.items || [], { family, relatedIds: relatedKey.split(',').filter(Boolean).map(Number), excludedIds: [...excluded] })
           );
         }
       } catch {
@@ -127,6 +121,7 @@ export default function UpsellProducts({
     addedProductIds,
     excludedKey,
     family,
+    relatedKey,
   ]);
 
   function addProduct(product) {

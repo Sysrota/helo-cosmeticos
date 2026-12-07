@@ -17,3 +17,32 @@ export function kitOffer(product, quantity = 1) {
   if (!(separate > price)) return null;
   return { separate: separate * quantity / 100, savings: (separate - price) * quantity / 100, percent: (separate - price) / separate * 100 };
 }
+
+export function selectRelatedProducts(catalog, { family, families = [], relatedIds = [], excludedIds = [], limit = 3 } = {}) {
+  const excluded = new Set(excludedIds.map(Number));
+  const sources = catalog.filter((product) => relatedIds.map(Number).includes(Number(product.id)));
+  const allowed = new Set([family, ...families, ...sources.map(productFamily)].filter(Boolean));
+  const candidates = catalog.filter((product) => product.is_active !== false && !excluded.has(Number(product.id)) && allowed.has(productFamily(product)));
+  const selected = [];
+  // Round-robin by family gives mixed carts relevant choices from both lines.
+  const groups = [...allowed].map((line) => candidates.filter((product) => productFamily(product) === line));
+  while (selected.length < limit && groups.some((group) => group.length)) {
+    for (const group of groups) {
+      if (selected.length >= limit) break;
+      if (group.length) selected.push(group.shift());
+    }
+  }
+  return selected;
+}
+
+export function kitPixComparison(product, quantity, discountPercent) {
+  const offer = kitOffer(product, quantity);
+  const discount = Number(discountPercent);
+  if (!offer || !Number.isFinite(discount) || discount <= 0 || discount >= 100) return null;
+  // The backend rounds the discount on each order subtotal before subtracting it.
+  const discountedCents = (value) => Math.round((value - Number((value * discount / 100).toFixed(2))) * 100);
+  const separatePix = discountedCents(offer.separate);
+  const kitPix = discountedCents(Number(product.price) * quantity);
+  if (separatePix <= kitPix) return null;
+  return { separatePix: separatePix / 100, kitPix: kitPix / 100, savingsPix: (separatePix - kitPix) / 100 };
+}

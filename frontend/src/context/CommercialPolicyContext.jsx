@@ -37,6 +37,7 @@ export function CommercialPolicyProvider({ children }) {
           shipping_info: config.shipping_info || "",
           exchange_policy: config.exchange_policy || "",
           loaded: true,
+          moto_uber_enabled: config.moto_uber_enabled !== false,
           free_shipping_minimum: numberOrDefault(
             config.free_shipping_minimum,
             defaultCommercialPolicy.free_shipping_minimum

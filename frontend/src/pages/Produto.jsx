@@ -32,7 +32,6 @@ import MarkdownText, {
 } from "../components/MarkdownText";
 import { useCommercialPolicy } from "../context/useCommercialPolicy";
 import {
-  resetSeoMeta,
   setSeoMeta,
 } from "../utils/seo";
 import {
@@ -47,6 +46,7 @@ import ProductKitContents from "../components/product/ProductKitContents";
 import StarRating from "../components/reviews/StarRating";
 import KitSavings from "../components/product/KitSavings";
 import { productFamily, kitOffer } from "../utils/productOffer";
+import { createShippingQuote } from "../utils/shippingQuote";
 import pixIcon from "../assets/icon-pix.png";
 import { fetchProductReviews } from "../services/reviews";
 
@@ -164,7 +164,8 @@ function isPriorityShippingOption(option) {
 export default function Produto() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const { addToCart, setShippingQuote } = useCart();
+  const commercialPolicy = useCommercialPolicy();
   const {
     pix_discount_percent: pixDiscountPercent,
     formattedPixDiscount,
@@ -277,7 +278,7 @@ export default function Produto() {
       image: cover || undefined,
       url: new URL(`/produto/${product.id}`, window.location.origin).href,
     });
-    return () => { resetSeoMeta(); };
+    return undefined;
   }, [cover, product]);
 
   useEffect(() => {
@@ -505,6 +506,7 @@ export default function Produto() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Não foi possível calcular o frete.");
       setShippingOptions(data);
+      setShippingQuote(createShippingQuote([selectedItem()], commercialPolicy, shippingCep, data));
     } catch (error) {
       setShippingError(
         error instanceof Error ? error.message : "Não foi possível calcular o frete."

@@ -2,6 +2,7 @@ import { Router }
   from "express";
 
 import {
+  calculateCartShippingController,
   calculateProductShippingController,
   calculateShippingController,
   findAddressByCepController,
@@ -19,6 +20,8 @@ shippingRoutes.get(
     findAddressByCepController
   )
 );
+
+shippingRoutes.post("/cart-quote", asyncHandler(calculateCartShippingController));
 
 shippingRoutes.post(
   "/product-quote",

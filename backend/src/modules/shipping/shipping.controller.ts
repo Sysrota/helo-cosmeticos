@@ -4,6 +4,7 @@ import {
 } from "express";
 
 import {
+  calculateCartShipping,
   calculateProductShipping,
   calculateShipping,
   findAddressByCep,
@@ -110,5 +111,13 @@ export async function calculateProductShippingController(
           ? error.message
           : "Erro no cálculo",
     });
+  }
+}
+
+export async function calculateCartShippingController(req: Request, res: Response) {
+  try {
+    return res.json(await calculateCartShipping({ cep: String(req.body.cep || ""), items: req.body.items, allOptions: Boolean(req.body.all_options) }));
+  } catch (error) {
+    return res.status(400).json({ error: error instanceof Error ? error.message : "Não foi possível simular a entrega." });
   }
 }

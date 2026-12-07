@@ -1,5 +1,7 @@
+import { siteRoutes } from "../data/siteRoutes";
+
 const DEFAULT_SEO = {
-  title: "Helô Cosméticos | Skincare e cuidados premium",
+  title: siteRoutes["/"].title,
   description:
     "Conheça os cosméticos Helô para pele e cabelos. Consulte os preços atuais e as condições de pagamento e entrega na loja.",
   image: "https://helocosmeticos.com/helo-logo.png",
@@ -159,6 +161,11 @@ export function setSeoMeta({
     }
   );
 
+  for (const [attribute, key, content] of [
+    ['property', 'og:image:secure_url', absoluteImageUrl],
+    ['property', 'og:image:alt', title],
+    ['name', 'twitter:image:alt', title],
+  ]) upsertMeta(`meta[${attribute}="${key}"]`, { identity: { [attribute]: key }, content });
   upsertCanonical(absolutePageUrl);
 }
 

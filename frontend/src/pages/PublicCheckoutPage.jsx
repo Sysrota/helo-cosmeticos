@@ -29,6 +29,8 @@ import {
 import { OrderCreditCardCard } from "../components/orders/OrderCreditCardCard";
 import { OrderPixCard } from "../components/orders/OrderPixCard";
 import { OrderBoletoCard } from "../components/orders/OrderBoletoCard";
+import ShippingEstimate from "../components/ShippingEstimate";
+import { validShippingQuote, selectedQuoteOption } from "../utils/shippingQuote";
 import UpsellProducts from "../components/UpsellProducts";
 import ProductImagePreview from "../components/ProductImagePreview";
 import { useCart } from "../context/CartContext";
@@ -202,15 +204,18 @@ function InputField({
   className = "",
   error,
   label,
+  help,
+  helpId,
   ...props
 }) {
   return (
-    <label className={`block ${className}`}>
+    <div className={className}><label className="block">
       <span className="mb-2 block text-[13px] font-medium text-zinc-700">
         {label}
       </span>
       <input
         {...props}
+        aria-describedby={help ? helpId : undefined}
         className={`
           h-14 w-full rounded-2xl border bg-white px-4 text-sm text-zinc-900
           outline-none transition
@@ -219,16 +224,19 @@ function InputField({
             : "border-[#eadfe3] focus:border-[#d85c7a] focus:ring-4 focus:ring-[#fbe9ee]"}
         `}
       />
+      </label>
+      {help && <span id={helpId} className="mt-2 block text-xs leading-5 text-zinc-500">{help}</span>}
       {error && (
         <span className="mt-1.5 block text-xs text-red-600">
           {error}
         </span>
       )}
-    </label>
+    </div>
   );
 }
 
 export default function PublicCheckoutPage() {
+  const commercialPolicy = useCommercialPolicy();
   const {
     pix_discount_percent: pixDiscountPercent,
     cardLabel,
@@ -243,6 +251,7 @@ export default function PublicCheckoutPage() {
   const navigate = useNavigate();
   const {
     cart,
+    shippingQuote,
     clearCart,
     addToCart,
     removeFromCart,
@@ -259,7 +268,7 @@ export default function PublicCheckoutPage() {
   const [order, setOrder] = useState(null);
   const [paymentApproved, setPaymentApproved] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(true);
-  const [customer, setCustomer] = useState(emptyCustomer);
+  const [customer, setCustomer] = useState(() => ({ ...emptyCustomer, zipcode: shippingQuote?.cep || "" }));
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState("");
   const [loadingAddress, setLoadingAddress] = useState(false);
@@ -514,6 +523,8 @@ export default function PublicCheckoutPage() {
     order,
     subtotal,
   ]);
+
+  const estimatedOption = validShippingQuote(shippingQuote, checkoutItems, commercialPolicy, customer.zipcode) ? selectedQuoteOption(shippingQuote) : null;
 
   const shippingPrice = Number(
     selectedShipping?.price ??
@@ -1000,6 +1011,10 @@ export default function PublicCheckoutPage() {
 
       setNotice("");
       setStep(2);
+      if (Formatter.onlyNumbers(customer.zipcode).length === 8 && !customer.street) {
+        addressRequestRef.current += 1;
+        await loadAddressByZipcode(customer.zipcode, addressRequestRef.current);
+      }
     } catch {
       setNotice("Não foi possível iniciar seu pedido. Tente novamente.");
     } finally {
@@ -1151,7 +1166,7 @@ export default function PublicCheckoutPage() {
       });
 
       setShippingOptions(data);
-      setSelectedShipping(data[0] || null);
+      setSelectedShipping(data.find((option) => option.name === shippingQuote?.selectedName) || data[0] || null);
       trackCheckoutCustomEvent(
         "CheckoutShippingCalculated",
         {
@@ -1489,12 +1504,13 @@ export default function PublicCheckoutPage() {
                   />
                   <InputField
                     label="CPF"
+                    helpId="cpf-purpose"
+                    help={publicContent.cpf_explanation && <>{publicContent.cpf_explanation} <Link to="/politica-de-privacidade" className="underline">Política de privacidade</Link></>}
                     value={Formatter.cpfCnpj(customer.cpf)}
                     error={errors.cpf}
                     onChange={(event) => updateCustomer("cpf", event.target.value)}
                   />
                 </div>
-                {publicContent.cpf_explanation && <p className="mt-4 text-xs leading-6 text-zinc-500">{publicContent.cpf_explanation} <Link to="/politica-de-privacidade" className="underline">Política de privacidade</Link></p>}
               </>
             )}
 
@@ -1943,7 +1959,7 @@ export default function PublicCheckoutPage() {
                       ? Number(selectedShipping?.discount || 0) > 0
                           ? formatMoney(selectedShipping.original_price)
                           : formatShippingPrice(shippingPrice)
-                      : policyLoaded && (subtotal > shippingMinimum || (checkoutItems.length > 0 && checkoutItems.every((item) => item.product?.free_shipping))) ? "Grátis nas opções elegíveis" : "Informe o CEP"}
+                      : estimatedOption ? (Number(estimatedOption.price) === 0 ? "Grátis (simulação)" : formatMoney(estimatedOption.price)) : policyLoaded && (subtotal > shippingMinimum || (checkoutItems.length > 0 && checkoutItems.every((item) => item.product?.free_shipping))) ? "Grátis nas opções elegíveis" : "Informe o CEP"}
                   </span>
                 </div>
                 {Number(selectedShipping?.discount || 0) > 0 && (
@@ -1977,6 +1993,7 @@ export default function PublicCheckoutPage() {
                 </div>
               </div>
 
+              {!selectedShipping && !order?.shipping_method && <ShippingEstimate items={checkoutItems} onQuote={(quote) => setCustomer((previous) => ({ ...previous, zipcode: quote.cep, ...(Formatter.onlyNumbers(previous.zipcode) !== quote.cep ? { street: "", district: "", city: "", state: "" } : {}) }))} />}
               <p className="mt-4 text-xs leading-6 text-zinc-500"><Link to="/trocas-e-devolucoes" className="underline">Trocas e devoluções</Link> · <Link to="/politica-de-envio" className="underline">Envio e prazos</Link></p>
               <div className="mt-7 space-y-3 rounded-2xl bg-[#fcf9fa] p-4 text-xs text-zinc-600">
                 <p className="flex items-center gap-2">
@@ -1998,6 +2015,7 @@ export default function PublicCheckoutPage() {
 
         {!order && step === 1 && (
           <UpsellProducts
+            relatedIds={checkoutCart.map((item) => item.product_id ?? item.id)}
             excludedIds={
               checkoutCart.map(
                 (item) =>

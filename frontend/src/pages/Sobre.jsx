@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { createElement, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import BusinessDetails from "../components/BusinessDetails";
 import logo from "/helo-logo.png";
 import { buildWhatsAppUrl } from "../constants/store";
 import { useCommercialPolicy } from "../context/useCommercialPolicy";
@@ -278,6 +279,7 @@ export default function Sobre() {
             Uma identidade construída com carinho para acompanhar seus
             momentos de cuidado e autoestima.
           </p>
+          <BusinessDetails />
           <Link
             to="/produtos"
             className="mt-9 inline-flex min-h-14 items-center gap-2 rounded-2xl bg-[#d9536f] px-9 font-semibold text-white transition hover:bg-[#e56f89]"

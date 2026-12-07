@@ -666,3 +666,46 @@ export async function calculateShipping({
     throw error;
   }
 }
+
+export async function calculateCartShipping({ cep, items, allOptions = false }: {
+  cep: string;
+  items: Array<{ product_id: number; quantity: number }>;
+  allOptions?: boolean;
+}): Promise<ShippingOption[]> {
+  const cleanCep = String(cep || "").replace(/\D/g, "");
+  if (cleanCep.length !== 8 || !Array.isArray(items) || !items.length || items.length > 100) {
+    throw new Error("Informe um CEP válido e os produtos para simular a entrega.");
+  }
+  const quantities = new Map<number, number>();
+  for (const item of items) {
+    const id = Number(item?.product_id);
+    const quantity = Number(item?.quantity);
+    if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 99) throw new Error("Produto ou quantidade inválida.");
+    const total = (quantities.get(id) || 0) + quantity;
+    if (total > 99) throw new Error("Quantidade máxima por produto excedida.");
+    quantities.set(id, total);
+  }
+  const products = await prisma.product.findMany({ where: { id: { in: [...quantities.keys()] }, is_active: true } });
+  if (products.length !== quantities.size) throw new Error("Há produto indisponível no carrinho.");
+  const [address, policy] = await Promise.all([findAddressByCep(cleanCep), getCommercialPolicy()]);
+  const subtotal = Number(products.reduce((sum, product) => sum + Number(product.price) * quantities.get(product.id)!, 0).toFixed(2));
+  const freeShipping = products.every((product) => product.free_shipping) || subtotal > policy.free_shipping_minimum;
+  const localOptions = getLocalShippingOptions(address, policy.moto_uber_enabled, freeShipping);
+  try {
+    const carrierOptions = await requestShippingOptions({
+      cleanCep,
+      totalWeight: products.reduce((sum, product) => sum + Number(product.weight || 0) * quantities.get(product.id)!, 0),
+      maxHeight: Math.max(...products.map((product) => Number(product.height || 1))),
+      maxWidth: Math.max(...products.map((product) => Number(product.width || 1))),
+      totalLength: products.reduce((sum, product) => sum + Number(product.length || 1) * quantities.get(product.id)!, 0),
+      insuranceValue: subtotal,
+      freeShipping,
+      allOptions,
+    });
+    const options = [...localOptions, ...carrierOptions];
+    return allOptions ? sortShippingOptions(options) : getBestShippingOption(options);
+  } catch (error) {
+    if (localOptions.length) return allOptions ? sortShippingOptions(localOptions) : getBestShippingOption(localOptions);
+    throw error;
+  }
+}

@@ -1,5 +1,5 @@
-import { siteRoutes } from '../frontend/src/data/siteRoutes.js';
-import { productFamily, kitOffer } from '../frontend/src/utils/productOffer.js';
+import { siteRoutes, routeMetadata } from '../frontend/src/data/siteRoutes.js';
+import { productFamily, kitOffer, kitPixComparison } from '../frontend/src/utils/productOffer.js';
 export const escapeHtml = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const json = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 const money = (value) => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -38,7 +38,7 @@ export function buildSeoPages({ template, products, config, siteUrl }) {
   const business = [content.company_name, content.company_cnpj && `CNPJ: ${content.company_cnpj}`, content.company_address, content.contact_email, config.business_hours].filter(Boolean).map((line) => `<p>${escapeHtml(line)}</p>`).join('');
   for (const [pathname, route] of Object.entries(siteRoutes)) {
     const heading = pathname === '/' ? content.home_title || route.heading : route.heading;
-    const description = pathname === '/' ? content.home_intro || route.description : route.description;
+    const description = routeMetadata(pathname, content).description;
     const items = pathname.endsWith('/skincare') ? active.filter((product) => productFamily(product) === 'skincare') : pathname.endsWith('/cabelos') ? active.filter((product) => productFamily(product) === 'cabelos') : active;
     const body = `<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(description)}</p>` +
       (route.contentKey ? `<div style="white-space:pre-wrap">${escapeHtml(content[route.contentKey] || '')}</div>${business}` : '') +
@@ -58,10 +58,12 @@ export function buildSeoPages({ template, products, config, siteUrl }) {
       ...(approved.length ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: Number((approved.reduce((sum, review) => sum + review.rating, 0) / approved.length).toFixed(2)), reviewCount: approved.length } } : {}),
     };
     const offer = kitOffer(product);
+    const pix = config.payment_methods?.some((method) => method.id === 'pix' && method.enabled !== false) ? kitPixComparison(product, 1, config.pix_discount_percent) : null;
     const body = `<h1>${escapeHtml(product.sales_title || product.title)}</h1><img src="${escapeHtml(url(image))}" alt="${escapeHtml(product.title)}" width="400" height="400" /><p>${money(product.price)}</p>` +
       (offer ? `<p>Itens separados: ${money(offer.separate)}. Economia de ${money(offer.savings)} no kit.</p>` : '') +
+      (pix ? `<p>Comparando ambos no Pix: itens separados por ${money(pix.separatePix)} e kit por ${money(pix.kitPix)}. Economia de ${money(pix.savingsPix)}.</p>` : '') +
       `<p>${escapeHtml(product.subtitle)}</p><p>${escapeHtml(product.description)}</p>` +
-      (product.kit_items?.length ? `<h2>O que vem no kit</h2>${listing(product.kit_items.map((item) => item.item_product).filter(Boolean))}` : '') +
+      (product.kit_items?.length ? `<h2>O que vem no kit</h2>${listing(product.kit_items.map((item) => item.item_product).filter(Boolean))}${product.kit_items.filter((item) => item.item_product).map(({ item_product: component }) => `<h3>${escapeHtml(component.title)}</h3>${[['Composição / ingredientes', component.composicao], ['Precauções e restrições', component.restricoes], ['Como usar', component.dicas_uso]].filter(([, text]) => text).map(([label, text]) => `<h4>${label}</h4><p>${escapeHtml(text)}</p>`).join('')}`).join('')}` : '') +
       [['Como usar', product.dicas_uso], ['Composição / ingredientes', product.composicao], ['Indicações', product.indicacoes], ['Precauções e restrições', product.restricoes], ['Perguntas frequentes', product.faq]].filter(([, value]) => value).map(([title, value]) => `<h2>${title}</h2><p>${escapeHtml(value)}</p>`).join('');
     render(pathname, { title: `${product.title} | Helô Cosméticos`, description, image, type: 'product', noindex: !product.is_active, body, schema });
   }

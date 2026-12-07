@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import MarkdownText from "../MarkdownText";
 import { Sparkles } from "lucide-react";
 
 const API_URL = import.meta.env.VITE_API_URL || "/api";
@@ -52,6 +54,13 @@ export default function ProductKitContents({ items = [], kitTitle }) {
                   {itemProduct.subtitle}
                 </p>
               )}
+              <Link to={`/produto/${itemProduct.id}`} className="mt-2 inline-block text-sm font-semibold text-[#b74662]">Ver produto e modo de uso</Link>
+              {[['Composição / ingredientes', itemProduct.composicao], ['Indicações', itemProduct.indicacoes], ['Precauções e restrições', itemProduct.restricoes], ['Como usar', itemProduct.dicas_uso], ['Perguntas frequentes', itemProduct.faq]].filter(([, text]) => text?.trim()).map(([label, text]) => (
+                <details key={label} className="mt-3 rounded-xl border border-[#f0e2e7] bg-[#fffafb] p-3">
+                  <summary className="cursor-pointer text-sm font-semibold text-[#43232d]">{label}</summary>
+                  <MarkdownText className="mt-3 break-words text-sm leading-6 text-zinc-600">{text}</MarkdownText>
+                </details>
+              ))}
             </div>
           );
         })}

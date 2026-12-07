@@ -13,3 +13,10 @@ export const siteRoutes = {
   '/trocas-e-devolucoes': { title: 'Trocas e devoluções | Helô Cosméticos', heading: 'Trocas e devoluções', description: 'Consulte orientações para arrependimento, trocas, devoluções e atendimento pós-venda Helô.', contentKey: 'returns_policy' },
   '/politica-de-envio': { title: 'Política de envio | Helô Cosméticos', heading: 'Política de envio', description: 'Entenda como consultar os valores e os prazos de entrega da Helô Cosméticos.', contentKey: 'shipping_policy' },
 };
+
+export function routeMetadata(pathname, content = {}) {
+  const route = siteRoutes[pathname];
+  if (!route) return null;
+  const key = pathname === '/' ? 'home_intro' : pathname === '/produtos' ? 'catalog_intro' : pathname.startsWith('/produtos/') ? `${pathname.split('/').at(-1)}_intro` : '';
+  return { ...route, description: String(content[key] || route.description).replace(/\s+/g, ' ').trim().slice(0, 180) };
+}

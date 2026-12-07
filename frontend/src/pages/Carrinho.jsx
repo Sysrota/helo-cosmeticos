@@ -6,11 +6,14 @@ import {
 import {
   useCart,
 } from "../context/CartContext";
+import ShippingEstimate from "../components/ShippingEstimate";
+import { validShippingQuote, selectedQuoteOption } from "../utils/shippingQuote";
 import UpsellProducts from "../components/UpsellProducts";
 import ProductImagePreview from "../components/ProductImagePreview";
 import { useCommercialPolicy } from "../context/useCommercialPolicy";
 
 export default function Carrinho() {
+  const policy = useCommercialPolicy();
   const { cardLabel, freeShippingLabel, free_shipping_minimum: shippingMinimum, loaded: policyLoaded } =
     useCommercialPolicy();
 
@@ -19,6 +22,7 @@ export default function Carrinho() {
 
   const {
     cart,
+    shippingQuote,
     removeFromCart,
     clearCart,
     addToCart,
@@ -46,6 +50,8 @@ export default function Carrinho() {
 
       0
     );
+
+  const estimatedOption = validShippingQuote(shippingQuote, cart, policy) ? selectedQuoteOption(shippingQuote) : null;
 
   const freeShippingEligible = policyLoaded && (total > shippingMinimum || (cart.length > 0 && cart.every((item) => item.free_shipping)));
 
@@ -154,8 +160,7 @@ export default function Carrinho() {
                     </h2>
 
                     <p className="text-helo-text mt-2">
-                      {item.subtitle ||
-                        "Produto selecionado pela sua consultora Helo ✨"}
+                      {item.subtitle}
                     </p>
 
                   </div>
@@ -274,7 +279,7 @@ export default function Carrinho() {
                   </span>
 
                   <span className="text-helo-dark">
-                    {freeShippingEligible ? "Grátis nas opções elegíveis" : "Consulte pelo CEP no checkout"}
+                    {estimatedOption ? (Number(estimatedOption.price) === 0 ? "Grátis (simulação)" : Number(estimatedOption.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })) : freeShippingEligible ? "Grátis nas opções elegíveis" : "Consulte pelo CEP"}
                   </span>
 
                 </div>
@@ -285,6 +290,7 @@ export default function Carrinho() {
                 {freeShippingEligible ? <p>{total > shippingMinimum ? freeShippingLabel : "Frete grátis nos produtos selecionados"}. Escolha a modalidade e consulte o prazo pelo CEP antes do pagamento.</p> : <><p>Adicione mais {(Math.max(0, shippingMinimum - total) + 0.01).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} para obter frete grátis nas opções elegíveis.</p><progress aria-label="Progresso para frete grátis" className="mt-2 h-2 w-full" value={Math.min(total, shippingMinimum)} max={shippingMinimum || 1} /></>}
                 <Link to="/politica-de-envio" className="underline">Condições de entrega</Link> · <Link to="/trocas-e-devolucoes" className="underline">Trocas e devoluções</Link>
               </div>}
+              <ShippingEstimate items={cart} />
               {/* DIVIDER */}
 
               <div className="my-8 border-t border-black/10" />
@@ -356,6 +362,7 @@ export default function Carrinho() {
         </div>
 
         <UpsellProducts
+          relatedIds={cart.map((item) => item.product_id ?? item.id)}
           excludedIds={
             cart.map(
               (item) =>

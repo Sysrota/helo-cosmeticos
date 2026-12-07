@@ -30,6 +30,7 @@ function normalizeSearch(value) {
 export default function Produtos() {
   const { family } = useParams();
   const {
+    public_content: publicContent,
     pix_discount_percent: pixDiscountPercent,
     pixEnabled,
     creditCardEnabled,
@@ -153,7 +154,7 @@ export default function Produtos() {
             {family === "skincare" ? "Skincare" : family === "cabelos" ? "Cabelos" : "Produtos Helô"}
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-zinc-600">
-            Cuidados para pele e cabelos com condições especiais.
+            {family ? publicContent[`${family}_intro`] : publicContent.catalog_intro}
           </p>
           <div className="mx-auto mt-4 flex max-w-4xl flex-wrap justify-center gap-2 text-xs text-zinc-600">
             {benefits.map(({ icon, text }) => (

@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import { siteRoutes } from "../data/siteRoutes";
+import { routeMetadata } from "../data/siteRoutes";
+import { useCommercialPolicy } from "../context/useCommercialPolicy";
 import { setSeoMeta } from "../utils/seo";
 export default function RouteSeo() {
   const { pathname } = useLocation();
+  const { public_content: content } = useCommercialPolicy();
   useEffect(() => {
-    const route = siteRoutes[pathname.replace(/\/$/, '') || '/'];
+    const route = routeMetadata(pathname.replace(/\/$/, '') || '/', content);
     const product = /^\/produto\/\d+$/.test(pathname);
     if (route) setSeoMeta({ ...route, url: new URL(pathname, window.location.origin).href });
     const robots = document.querySelector('meta[name="robots"]');
@@ -16,6 +18,6 @@ export default function RouteSeo() {
     document.querySelectorAll('script[type="application/ld+json"][data-page-url]').forEach((script) => {
       if (new URL(script.dataset.pageUrl).pathname !== pathname) script.remove();
     });
-  }, [pathname]);
+  }, [pathname, content]);
   return null;
 }
