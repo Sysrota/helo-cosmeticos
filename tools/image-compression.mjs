@@ -19,7 +19,7 @@ export async function compressImage(source) {
   let quality;
   let psnr;
   if (isOpaque) {
-    quality = 94;
+    quality = metadata.format === 'jpeg' ? 90 : 94;
     output = await sharp(source).keepMetadata().jpeg({ quality, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer();
     psnr = await visualDifference(source, output);
     if (psnr < 42) {
