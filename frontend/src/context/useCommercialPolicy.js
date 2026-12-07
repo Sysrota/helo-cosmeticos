@@ -46,13 +46,13 @@ export function useCommercialPolicy() {
     ...policy,
     activePaymentMethods,
     paymentMethodsLabel,
-    pixEnabled: hasPaymentMethod("pix"),
-    creditCardEnabled: hasPaymentMethod("credit_card"),
-    boletoEnabled: hasPaymentMethod("boleto"),
+    pixEnabled: policy.loaded && hasPaymentMethod("pix"),
+    creditCardEnabled: policy.loaded && hasPaymentMethod("credit_card"),
+    boletoEnabled: policy.loaded && hasPaymentMethod("boleto"),
     formattedShippingMinimum,
     formattedPixDiscount,
     pixLabel: "Desconto exclusivo no PIX",
     cardLabel: `${policy.card_interest_free_installments}x sem juros ou até ${policy.card_max_installments}x com juros`,
-    freeShippingLabel: `Frete grátis em compras acima de ${formattedShippingMinimum}`,
+    freeShippingLabel: policy.loaded ? `Frete grátis em compras acima de ${formattedShippingMinimum}` : "Consulte as condições de frete",
   };
 }

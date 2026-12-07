@@ -37,6 +37,8 @@ import PublicCheckoutPage from "./pages/PublicCheckoutPage";
 import OrderTrackingPage from "./pages/OrderTrackingPage";
 import AdminLayout from "./components/admin/AdminLayout";
 import { CommercialPolicyProvider } from "./context/CommercialPolicyContext";
+import PolicyPage from "./pages/PolicyPage";
+import RouteSeo from "./components/RouteSeo";
 import AnalyticsTracker from "./components/AnalyticsTracker";
 
 const INFLUENCER_COUPON_STORAGE_KEY =
@@ -82,12 +84,15 @@ export default function App() {
     <BrowserRouter>
       <CommercialPolicyProvider>
         <AnalyticsTracker />
+        <RouteSeo />
         <InfluencerCouponTracker />
         <Layout>
           <Routes>
           {/* públicas */}
           <Route path="/" element={<Home />} />
           <Route path="/produtos" element={<Produtos />} />
+          <Route path="/produtos/:family" element={<Produtos />} />
+          {['politica-de-privacidade', 'termos-de-uso', 'trocas-e-devolucoes', 'politica-de-envio'].map((slug) => <Route key={slug} path={`/${slug}`} element={<PolicyPage slug={slug} />} />)}
           <Route path="/sobre" element={<Sobre />} />
           <Route path="/contato" element={<Contato />} />
           <Route path="/produto/:id" element={<Produto />} />

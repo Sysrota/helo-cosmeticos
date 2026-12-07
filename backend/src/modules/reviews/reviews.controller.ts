@@ -1,3 +1,4 @@
+import { scheduleProductSeoGeneration } from "../products/product-seo.service.js";
 import { Request, Response } from "express";
 
 import {
@@ -96,6 +97,7 @@ export async function approveReviewController(
   res: Response
 ) {
   const review = await approveReviewService(Number(req.params.id));
+  scheduleProductSeoGeneration("avaliações atualizadas");
   return res.json(review);
 }
 
@@ -104,6 +106,7 @@ export async function hideReviewController(
   res: Response
 ) {
   const review = await hideReviewService(Number(req.params.id));
+  scheduleProductSeoGeneration("avaliações atualizadas");
   return res.json(review);
 }
 
@@ -136,5 +139,6 @@ export async function deleteReviewController(
   res: Response
 ) {
   await deleteReviewService(Number(req.params.id));
+  scheduleProductSeoGeneration("avaliação removida");
   return res.status(204).send();
 }

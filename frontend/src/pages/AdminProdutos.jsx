@@ -1323,7 +1323,7 @@ export default function AdminProdutos() {
 
         <p className="mt-2 text-xs leading-5 text-zinc-500">
           Preço utilizado apenas para demonstrar a economia da promoção.
-          Exemplo: De R$ 122,97 por R$ 97,90. Esse campo não altera o preço de venda.
+          Preço anterior para comparação. Nos kits, a vitrine calcula a comparação pelos preços atuais dos componentes vinculados.
         </p>
       </div>
 

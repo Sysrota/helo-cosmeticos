@@ -233,6 +233,9 @@ export default function PublicCheckoutPage() {
     pix_discount_percent: pixDiscountPercent,
     cardLabel,
     freeShippingLabel,
+    free_shipping_minimum: shippingMinimum,
+    loaded: policyLoaded,
+    public_content: publicContent,
     card_max_installments: maxInstallments,
   } = useCommercialPolicy();
   const { id } = useParams();
@@ -479,6 +482,7 @@ export default function PublicCheckoutPage() {
       unit_price: item.price,
       product: {
         title: item.title,
+        free_shipping: item.free_shipping,
         subtitle: item.subtitle || "",
         images: item.image ? [{ image_url: item.image }] : [],
       },
@@ -1490,6 +1494,7 @@ export default function PublicCheckoutPage() {
                     onChange={(event) => updateCustomer("cpf", event.target.value)}
                   />
                 </div>
+                {publicContent.cpf_explanation && <p className="mt-4 text-xs leading-6 text-zinc-500">{publicContent.cpf_explanation} <Link to="/politica-de-privacidade" className="underline">Política de privacidade</Link></p>}
               </>
             )}
 
@@ -1938,7 +1943,7 @@ export default function PublicCheckoutPage() {
                       ? Number(selectedShipping?.discount || 0) > 0
                           ? formatMoney(selectedShipping.original_price)
                           : formatShippingPrice(shippingPrice)
-                      : "A calcular"}
+                      : policyLoaded && (subtotal > shippingMinimum || (checkoutItems.length > 0 && checkoutItems.every((item) => item.product?.free_shipping))) ? "Grátis nas opções elegíveis" : "Informe o CEP"}
                   </span>
                 </div>
                 {Number(selectedShipping?.discount || 0) > 0 && (
@@ -1972,6 +1977,7 @@ export default function PublicCheckoutPage() {
                 </div>
               </div>
 
+              <p className="mt-4 text-xs leading-6 text-zinc-500"><Link to="/trocas-e-devolucoes" className="underline">Trocas e devoluções</Link> · <Link to="/politica-de-envio" className="underline">Envio e prazos</Link></p>
               <div className="mt-7 space-y-3 rounded-2xl bg-[#fcf9fa] p-4 text-xs text-zinc-600">
                 <p className="flex items-center gap-2">
                   <ShieldCheck size={15} className="text-[#d85c7a]" />

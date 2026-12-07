@@ -45,6 +45,8 @@ import ProductReviews from "../components/reviews/ProductReviews";
 import ProductAudienceFit from "../components/product/ProductAudienceFit";
 import ProductKitContents from "../components/product/ProductKitContents";
 import StarRating from "../components/reviews/StarRating";
+import KitSavings from "../components/product/KitSavings";
+import { productFamily, kitOffer } from "../utils/productOffer";
 import pixIcon from "../assets/icon-pix.png";
 import { fetchProductReviews } from "../services/reviews";
 
@@ -273,7 +275,7 @@ export default function Produto() {
       title: `${product.title} | Helô Cosméticos`,
       description: seoDescription,
       image: cover || undefined,
-      url: window.location.href,
+      url: new URL(`/produto/${product.id}`, window.location.origin).href,
     });
     return () => { resetSeoMeta(); };
   }, [cover, product]);
@@ -331,7 +333,7 @@ export default function Produto() {
   const salesTitle = product?.sales_title?.trim() || product?.title || "";
   const productTotal = Number(product?.price || 0) * quantity;
   const compareAtTotal =
-    Number(product?.compare_at_price || 0) * quantity;
+    (product?.category === "kit" ? (kitOffer(product)?.separate || 0) : Number(product?.compare_at_price || 0)) * quantity;
   const hasCompareAtPrice =
     compareAtTotal > productTotal;
   const pixTotal = Number(
@@ -343,16 +345,9 @@ export default function Produto() {
     creditCardEnabled
       ? `${paymentMethodsLabel}. ${cardLabel}.`
       : paymentMethodsLabel;
-  const kitComponentProductIds = useMemo(
-    () =>
-      (product?.kit_items || [])
-        .map((item) => item.item_product_id || item.item_product?.id)
-        .filter(Boolean),
-    [product]
-  );
   const upsellExcludedIds = useMemo(
-    () => [product?.id, ...kitComponentProductIds].filter(Boolean),
-    [kitComponentProductIds, product?.id]
+    () => [product?.id].filter(Boolean),
+    [product?.id]
   );
 
   const goToImage = useCallback((direction) => {
@@ -378,6 +373,7 @@ export default function Produto() {
   function selectedItem() {
     return {
       product_id: product.id,
+      free_shipping: Boolean(product.free_shipping),
       title: product.title,
       subtitle: product.subtitle || "",
       price: Number(product.price || 0),
@@ -670,6 +666,8 @@ export default function Produto() {
                   </p>
                 )}
 
+                <KitSavings product={product} quantity={quantity} />
+
                 {product.free_shipping && (
                   <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
                     <Truck size={13} className="shrink-0" />
@@ -896,6 +894,13 @@ export default function Produto() {
           </article>
         )}
 
+        {[['Composição / ingredientes', product.composicao], ['Indicações', product.indicacoes], ['Precauções e restrições', product.restricoes], ['Perguntas frequentes', product.faq]].filter(([, content]) => content?.trim()).map(([title, content]) => (
+          <article key={title} className="mt-6 rounded-2xl bg-white p-5 sm:p-9">
+            <h2 className="font-display text-3xl text-[#43232d]">{title}</h2>
+            <MarkdownText className="mt-4 text-sm leading-7 text-zinc-600">{content}</MarkdownText>
+          </article>
+        ))}
+
         {product.dicas_uso && (
           <article className="product-sale-usage mt-6 p-5 sm:p-9">
             <h2 className="font-display text-3xl text-[#43232d]">Como usar</h2>
@@ -985,6 +990,7 @@ export default function Produto() {
 
         {/* 12. Produtos relacionados — por último para não desviar do produto principal */}
         <UpsellProducts
+          family={productFamily(product)}
           excludedIds={upsellExcludedIds}
           onAdd={addToCart}
           title="Combine com este cuidado"

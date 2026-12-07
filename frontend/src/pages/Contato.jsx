@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { createElement } from "react";
 import { Link } from "react-router-dom";
+import BusinessDetails from "../components/BusinessDetails";
 import logo from "/helo-logo.png";
 import { buildWhatsAppUrl } from "../constants/store";
 import { useCommercialPolicy } from "../context/useCommercialPolicy";
@@ -84,6 +85,7 @@ export default function Contato() {
               produtos, entrega ou pagamento da sua compra Helô Cosméticos.
             </p>
 
+            <BusinessDetails />
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a
                 href={whatsappHref}

@@ -251,6 +251,8 @@ model StoreConfig {
 
   shipping_methods Json?
 
+  public_content Json?
+
   shipping_info String @default("")
 
   free_shipping_minimum Float @default(99)

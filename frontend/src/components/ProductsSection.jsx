@@ -41,6 +41,7 @@ export default function ProductsSection({ items, loading }) {
               <ProductCard
                 key={product.id}
                 id={product.id}
+                freeShipping={product.free_shipping}
                 title={product.title}
                 subtitle={product.subtitle}
                 price={Number(product.price || 0)}

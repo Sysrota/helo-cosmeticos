@@ -539,7 +539,7 @@ export async function calculateProductShipping({
 
   const subtotal = Number(product.price || 0) * safeQuantity;
 
-  const hasFreeShipping = subtotal > policy.free_shipping_minimum;
+  const hasFreeShipping = product.free_shipping || subtotal > policy.free_shipping_minimum;
 
   const localOptions = getLocalShippingOptions(
     address,
@@ -612,7 +612,7 @@ export async function calculateShipping({
 
   const subtotal = Number(order.subtotal || 0);
 
-  const hasFreeShipping = subtotal > policy.free_shipping_minimum;
+  const hasFreeShipping = order.items.every((item) => item.product?.free_shipping) || subtotal > policy.free_shipping_minimum;
 
   const localOptions = getLocalShippingOptions(
     address,

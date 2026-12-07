@@ -68,6 +68,12 @@ export default function MarkdownText({
       continue;
     }
 
+    const heading = line.match(/^#{2,3}\s+(.+)/);
+    if (heading) {
+      blocks.push({ type: "heading", text: heading[1], level: line.startsWith("###") ? "h3" : "h2" });
+      continue;
+    }
+
     blocks.push({
       type: "paragraph",
       text: line,
@@ -81,6 +87,11 @@ export default function MarkdownText({
       {blocks.map((block, index) => {
         if (block.type === "space") {
           return <div key={index} className="h-3" />;
+        }
+
+        if (block.type === "heading") {
+          const Heading = block.level;
+          return <Heading key={index} className="mb-3 mt-6 font-display text-2xl text-[#43232d]">{renderInlineMarkdown(block.text)}</Heading>;
         }
 
         if (block.type === "list") {

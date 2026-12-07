@@ -1,3 +1,4 @@
+import BusinessDetails from "./BusinessDetails";
 import {
   Link,
   useLocation,
@@ -199,6 +200,13 @@ export default function Footer() {
           </div>
         </div>
 
+        <nav aria-label="Políticas da loja" className="mt-6 flex flex-wrap justify-center gap-4 text-sm text-[#873c50]">
+          <Link to="/politica-de-privacidade">Privacidade</Link>
+          <Link to="/termos-de-uso">Termos de uso</Link>
+          <Link to="/trocas-e-devolucoes">Trocas e devoluções</Link>
+          <Link to="/politica-de-envio">Envio e entrega</Link>
+        </nav>
+        <BusinessDetails />
         {/* Bottom */}
         <div
           className="

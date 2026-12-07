@@ -20,6 +20,7 @@ export default function ProductCard({
   price,
   category,
   isFeatured = false,
+  freeShipping = false,
 }) {
   const navigate = useNavigate();
   const {
@@ -60,6 +61,7 @@ export default function ProductCard({
       state: {
         directPurchaseItem: {
           product_id: id,
+          free_shipping: freeShipping,
           title,
           subtitle,
           price: numericPrice,
@@ -116,7 +118,7 @@ export default function ProductCard({
           {title}
         </Link>
         {subtitle && (
-          <p className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm leading-5 text-zinc-500">
+          <p className="mt-2 min-h-[2.5rem] text-sm leading-5 text-zinc-500">
             {subtitle}
           </p>
         )}

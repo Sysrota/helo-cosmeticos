@@ -1,5 +1,7 @@
 import { CreditCard, ShieldCheck, Sparkles, Tag, Truck } from "lucide-react";
 import { createElement, useEffect, useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { productFamily } from "../utils/productOffer";
 import ProductCard from "../components/ProductCard";
 import ProductsFilter from "../components/ProductsFilter";
 import { useCommercialPolicy } from "../context/useCommercialPolicy";
@@ -26,6 +28,7 @@ function normalizeSearch(value) {
 }
 
 export default function Produtos() {
+  const { family } = useParams();
   const {
     pix_discount_percent: pixDiscountPercent,
     pixEnabled,
@@ -106,6 +109,7 @@ export default function Produtos() {
   const filteredProducts = useMemo(() => {
     const search = normalizeSearch(filters.search);
     let result = products.filter((product) => {
+      if (family && productFamily(product) !== family) return false;
       const matchesSearch =
         !search ||
         normalizeSearch(product.title).includes(search) ||
@@ -131,7 +135,7 @@ export default function Produtos() {
     }
 
     return result;
-  }, [filters, products]);
+  }, [filters, products, family]);
 
   useEffect(() => {
     saveWhatsAppCategoryContext(filters.category);
@@ -146,7 +150,7 @@ export default function Produtos() {
             Ritual Helô
           </p>
           <h1 className="mt-3 font-display text-3xl text-[#43232d] sm:text-4xl">
-            Produtos Helô
+            {family === "skincare" ? "Skincare" : family === "cabelos" ? "Cabelos" : "Produtos Helô"}
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-zinc-600">
             Cuidados para pele e cabelos com condições especiais.
@@ -220,6 +224,7 @@ export default function Produtos() {
               <ProductCard
                 key={product.id}
                 id={product.id}
+                freeShipping={product.free_shipping}
                 title={product.title}
                 subtitle={product.subtitle}
                 price={Number(product.price || 0)}

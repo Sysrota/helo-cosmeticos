@@ -62,6 +62,7 @@ export async function findAllProducts(
           : {}),
       },
       include: {
+        kit_items: { include: { item_product: true }, orderBy: { sort_order: "asc" } },
         images: {
           orderBy: {
             sort_order: "asc",

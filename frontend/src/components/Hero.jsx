@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { motion as Motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import KitSavings from "./product/KitSavings";
 import logo from "/helo-logo.png";
 import { buildWhatsAppUrl } from "../constants/store";
 import { useCommercialPolicy } from "../context/useCommercialPolicy";
@@ -23,6 +24,7 @@ function formatBRL(value) {
 
 export default function Hero({ featuredProduct }) {
   const {
+    public_content: content,
     pix_discount_percent: pixDiscountPercent,
     card_interest_free_installments: interestFreeInstallments,
     freeShippingLabel,
@@ -52,13 +54,11 @@ export default function Hero({ featuredProduct }) {
           </p>
 
           <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-[#43232d] sm:text-5xl lg:text-[3.25rem]">
-            Sua pele merece um cuidado
-            <span className="block text-[#d9536f]">delicado e irresistível.</span>
+            {content.home_title}
           </h1>
 
           <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-zinc-600 sm:text-lg lg:mx-0">
-            Descubra cosméticos Helô para um ritual leve, elegante e
-            confortável. Compre online com {freeShippingLabel.toLowerCase()}.
+            {content.home_intro}
           </p>
 
           <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
@@ -146,7 +146,8 @@ export default function Hero({ featuredProduct }) {
 
               {featuredProduct && (
                 <div className="border-t border-[#f2e6ea] px-5 py-4">
-                  <div className="flex items-end justify-between gap-4">
+                  <KitSavings product={featuredProduct} />
+                  <div className="mt-3 flex items-end justify-between gap-4">
                     <div>
                       <p className="font-display text-lg text-[#43232d]">
                         {featuredProduct.title}

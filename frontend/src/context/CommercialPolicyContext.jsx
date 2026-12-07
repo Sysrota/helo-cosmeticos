@@ -32,6 +32,11 @@ export function CommercialPolicyProvider({ children }) {
         }
 
         setPolicy({
+          public_content: config.public_content || {},
+          business_hours: config.business_hours || "",
+          shipping_info: config.shipping_info || "",
+          exchange_policy: config.exchange_policy || "",
+          loaded: true,
           free_shipping_minimum: numberOrDefault(
             config.free_shipping_minimum,
             defaultCommercialPolicy.free_shipping_minimum

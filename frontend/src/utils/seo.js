@@ -1,7 +1,7 @@
 const DEFAULT_SEO = {
   title: "Helô Cosméticos | Skincare e cuidados premium",
   description:
-    "Compre cosméticos Helô para pele e cabelos: desconto exclusivo no PIX, até 3x sem juros e frete grátis em Goiânia e região metropolitana.",
+    "Conheça os cosméticos Helô para pele e cabelos. Consulte os preços atuais e as condições de pagamento e entrega na loja.",
   image: "https://helocosmeticos.com/helo-logo.png",
   url: "https://helocosmeticos.com/",
 };

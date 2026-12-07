@@ -1,3 +1,4 @@
+import { productFamily } from "../utils/productOffer";
 import {
   Check,
   Plus,
@@ -42,6 +43,7 @@ export default function UpsellProducts({
   description =
     "Inclua mais um cuidado no seu pedido e aproveite as mesmas condições de entrega e pagamento.",
   excludedIds = [],
+  family,
   onAdd,
   title =
     "Complete seu ritual",
@@ -99,7 +101,7 @@ export default function UpsellProducts({
             (data.items || [])
               .filter(
                 (product) =>
-                  !excluded.has(
+                  (!family || productFamily(product) === family) && !excluded.has(
                     Number(
                       product.id
                     )
@@ -124,10 +126,12 @@ export default function UpsellProducts({
   }, [
     addedProductIds,
     excludedKey,
+    family,
   ]);
 
   function addProduct(product) {
     onAdd({
+      free_shipping: Boolean(product.free_shipping),
       product_id:
         product.id,
       title:

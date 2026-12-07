@@ -1,3 +1,4 @@
+import { scheduleProductSeoGeneration } from "../products/product-seo.service.js";
 import { prisma }
   from "../../config/prisma.js";
 
@@ -182,12 +183,15 @@ export async function updateStoreConfig(
   data: any
 ) {
 
-  return prisma.storeConfig.update({
+  const config = await prisma.storeConfig.update({
     where: {
       id: 1,
     },
 
     data: {
+      ...(data.public_content && typeof data.public_content === "object" && !Array.isArray(data.public_content)
+        ? { public_content: Object.fromEntries(Object.entries(data.public_content).filter(([, value]) => typeof value === "string").map(([key, value]) => [key, String(value)])) }
+        : {}),
       payment_methods:
         normalizePaymentMethods(
           data.payment_methods
@@ -255,4 +259,6 @@ export async function updateStoreConfig(
         normalizeManagerPhone(data.manager_phone_2),
     },
   });
+  scheduleProductSeoGeneration("configurações da loja");
+  return config;
 }
